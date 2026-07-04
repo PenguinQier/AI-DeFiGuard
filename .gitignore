@@ -1,0 +1,47 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Build output
+dist/
+build/
+out/
+frontend/dist/
+
+# Hardhat
+artifacts/
+cache/
+typechain-types/
+coverage/
+coverage.json
+
+# Env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Temporary and generated documents
+tmp/
+docx/
+docs/rendered_practice_report/
+*.docx
+*.xlsx
+*.pptx
+
+# Local generated reports / extracts
+docs/_video_guide_extract.txt
+docs/_video_guide_tables.txt
+docs/新建 文本文档.txt

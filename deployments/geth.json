@@ -1,0 +1,20 @@
+{
+  "network": "geth",
+  "chainId": 1337,
+  "rpcUrl": "http://127.0.0.1:8888",
+  "deployer": "0xd811fF43594D04E2bE633eA09D53a82382fa387B",
+  "attacker": "0x76Ce1F6AE6323B7CAb5c28Eb61A7D4678144309b",
+  "victim": "0x0F991dC768e9eBc8F808aE22483fEde67f2bE12b",
+  "contracts": {
+    "MockToken": "0x0718c976aCD5310D918d24Cd2bD9036D074868A9",
+    "SimpleDEX": "0x2978F6206De4D2f8012Ff5Ecc5EDB75624D1c200",
+    "DefenseDEX": "0x7Eb09C501a4f86e2119E81F4A37B2489D1767685",
+    "MultiCall": "0x8c1Bca75fd8965F10F6A8d4c2FccA751D455C358",
+    "MEVSimulator": "0xE72BfD7Cb43C91dCe700451B6a05875974922383"
+  },
+  "liquidity": {
+    "ethWei": "10000000000000000000",
+    "tokenWei": "100000000000000000000000"
+  },
+  "deployedAt": "2026-06-16T11:24:14.327Z"
+}

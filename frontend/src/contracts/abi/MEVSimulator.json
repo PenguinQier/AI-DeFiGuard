@@ -1,0 +1,939 @@
+[
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "dexAddress",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "inputs": [],
+    "name": "InvalidStep",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "LengthMismatch",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "TransferFailed",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ZeroAmount",
+    "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "victim",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "int256",
+        "name": "attackerProfitWei",
+        "type": "int256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "victimLossTokens",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "priceImpactBps",
+        "type": "uint256"
+      }
+    ],
+    "name": "AttackSimulated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "victim",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "priceBefore",
+        "type": "uint256"
+      }
+    ],
+    "name": "Step1Initialized",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "ethIn",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "tokenOut",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "priceAfter",
+        "type": "uint256"
+      }
+    ],
+    "name": "Step2FrontRun",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "victim",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "ethIn",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "tokenOut",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "priceAfter",
+        "type": "uint256"
+      }
+    ],
+    "name": "Step3VictimBuy",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "tokenIn",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "ethOut",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "int256",
+        "name": "profitWei",
+        "type": "int256"
+      }
+    ],
+    "name": "Step4BackRun",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "victim",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "int256",
+        "name": "profitWei",
+        "type": "int256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "victimLossTokens",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "priceImpactBps",
+        "type": "uint256"
+      }
+    ],
+    "name": "Step5ReportGenerated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      }
+    ],
+    "name": "StepExperimentReset",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "ethReserve",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "tokenReserve",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attackerEthIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimEthIn",
+        "type": "uint256"
+      }
+    ],
+    "name": "calculatePriceImpact",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "bps",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "pure",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "ethReserve",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "tokenReserve",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attackerEthIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimEthIn",
+        "type": "uint256"
+      }
+    ],
+    "name": "calculateProfit",
+    "outputs": [
+      {
+        "internalType": "int256",
+        "name": "profitWei",
+        "type": "int256"
+      }
+    ],
+    "stateMutability": "pure",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "ethReserve",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "tokenReserve",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attackerEthIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimEthIn",
+        "type": "uint256"
+      }
+    ],
+    "name": "calculateVictimLoss",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "lossTokens",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "pure",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "dex",
+    "outputs": [
+      {
+        "internalType": "contract SimpleDEX",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "executeBackRun",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "ethOut",
+        "type": "uint256"
+      },
+      {
+        "internalType": "int256",
+        "name": "profitWei",
+        "type": "int256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "priceAfter",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "executeFrontRun",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "tokenOut",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "priceAfter",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "payable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "executeVictimBuy",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "tokenOut",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "priceAfter",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "payable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "experiments",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "victim",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "priceBefore",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "priceAfterFrontrun",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "priceAfterVictim",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "priceAfterBackrun",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attackerEthIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attackerTokensBought",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attackerEthOut",
+        "type": "uint256"
+      },
+      {
+        "internalType": "int256",
+        "name": "attackerProfitWei",
+        "type": "int256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimEthIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimTokensReceived",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimTokensExpected",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimLossTokens",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "priceImpactBps",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint8",
+        "name": "step",
+        "type": "uint8"
+      },
+      {
+        "internalType": "bool",
+        "name": "active",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "generateStepReport",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint256",
+            "name": "priceBefore",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterFrontrun",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterVictim",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterBackrun",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerEthIn",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerTokensBought",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerEthOut",
+            "type": "uint256"
+          },
+          {
+            "internalType": "int256",
+            "name": "attackerProfitWei",
+            "type": "int256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimEthIn",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimTokensReceived",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimTokensExpected",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimLossTokens",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceImpactBps",
+            "type": "uint256"
+          }
+        ],
+        "internalType": "struct MEVSimulator.AttackReport",
+        "name": "r",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "attacker",
+        "type": "address"
+      }
+    ],
+    "name": "getExperiment",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "attacker",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "victim",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceBefore",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterFrontrun",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterVictim",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterBackrun",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerEthIn",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerTokensBought",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerEthOut",
+            "type": "uint256"
+          },
+          {
+            "internalType": "int256",
+            "name": "attackerProfitWei",
+            "type": "int256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimEthIn",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimTokensReceived",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimTokensExpected",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimLossTokens",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceImpactBps",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint8",
+            "name": "step",
+            "type": "uint8"
+          },
+          {
+            "internalType": "bool",
+            "name": "active",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct MEVSimulator.StepExperiment",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "victim",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attackerEthIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimEthIn",
+        "type": "uint256"
+      }
+    ],
+    "name": "initializeExperiment",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "attacker",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "victim",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceBefore",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterFrontrun",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterVictim",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterBackrun",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerEthIn",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerTokensBought",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerEthOut",
+            "type": "uint256"
+          },
+          {
+            "internalType": "int256",
+            "name": "attackerProfitWei",
+            "type": "int256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimEthIn",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimTokensReceived",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimTokensExpected",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimLossTokens",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceImpactBps",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint8",
+            "name": "step",
+            "type": "uint8"
+          },
+          {
+            "internalType": "bool",
+            "name": "active",
+            "type": "bool"
+          }
+        ],
+        "internalType": "struct MEVSimulator.StepExperiment",
+        "name": "e",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "resetExperiment",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "victim",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "attackerEthIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "victimEthIn",
+        "type": "uint256"
+      }
+    ],
+    "name": "simulateAttack",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint256",
+            "name": "priceBefore",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterFrontrun",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterVictim",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceAfterBackrun",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerEthIn",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerTokensBought",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "attackerEthOut",
+            "type": "uint256"
+          },
+          {
+            "internalType": "int256",
+            "name": "attackerProfitWei",
+            "type": "int256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimEthIn",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimTokensReceived",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimTokensExpected",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "victimLossTokens",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "priceImpactBps",
+            "type": "uint256"
+          }
+        ],
+        "internalType": "struct MEVSimulator.AttackReport",
+        "name": "r",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "payable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "token",
+    "outputs": [
+      {
+        "internalType": "contract IERC20",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "stateMutability": "payable",
+    "type": "receive"
+  }
+]

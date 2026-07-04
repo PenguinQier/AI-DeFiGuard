@@ -1,0 +1,27 @@
+{
+  "localhost": {
+    "network": "localhost",
+    "chainId": 31337,
+    "rpcUrl": "http://127.0.0.1:8545",
+    "contracts": {
+      "MockToken": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "SimpleDEX": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "DefenseDEX": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "MultiCall": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "MEVSimulator": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9"
+    }
+  },
+  "geth": {
+    "network": "geth",
+    "chainId": 1337,
+    "rpcUrl": "http://127.0.0.1:8888",
+    "contracts": {
+      "MockToken": "0x0718c976aCD5310D918d24Cd2bD9036D074868A9",
+      "SimpleDEX": "0x2978F6206De4D2f8012Ff5Ecc5EDB75624D1c200",
+      "DefenseDEX": "0x7Eb09C501a4f86e2119E81F4A37B2489D1767685",
+      "MultiCall": "0x8c1Bca75fd8965F10F6A8d4c2FccA751D455C358",
+      "MEVSimulator": "0xE72BfD7Cb43C91dCe700451B6a05875974922383"
+    },
+    "deployedAt": "2026-06-16T11:24:14.330Z"
+  }
+}
